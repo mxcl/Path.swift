@@ -183,25 +183,29 @@ public extension Pathish {
      Returns the filename extension of this path.
      - Remark: If there is no extension returns "".
      - Remark: If the filename ends with any number of ".", returns "".
+     - Remark: A leading dot denotes a hidden file (eg. `.gitignore`) rather than an extension separator, so such files have no extension.
      - Note: We special case eg. `foo.tar.gz`—there are a limited number of these specializations, feel free to PR more.
      */
     @inlinable
     var `extension`: String {
         //FIXME efficiency
+        let slash = string.lastIndex(of: "/")!
+        let basename = string[string.index(after: slash)...]
+        // Leading dots denote a hidden file rather than an extension separator
+        // (eg. `.gitignore` has no extension), so they are ignored here.
+        let name = basename.drop(while: { $0 == "." })
         switch true {
-        case string.hasSuffix(".tar.gz"):
+        case name.hasSuffix(".tar.gz"):
             return "tar.gz"
-        case string.hasSuffix(".tar.bz"):
+        case name.hasSuffix(".tar.bz"):
             return "tar.bz"
-        case string.hasSuffix(".tar.bz2"):
+        case name.hasSuffix(".tar.bz2"):
             return "tar.bz2"
-        case string.hasSuffix(".tar.xz"):
+        case name.hasSuffix(".tar.xz"):
             return "tar.xz"
         default:
-            let slash = string.lastIndex(of: "/")!
-            if let dot = string.lastIndex(of: "."), slash < dot {
-                let foo = string.index(after: dot)
-                return String(string[foo...])
+            if let dot = name.lastIndex(of: ".") {
+                return String(name[name.index(after: dot)...])
             } else {
                 return ""
             }

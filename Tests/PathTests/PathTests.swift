@@ -114,6 +114,10 @@ class PathTests: XCTestCase {
             XCTAssertEqual(prefix.join("a.tar.xz").extension, "tar.xz")
             XCTAssertEqual(prefix.join("a..tar.bz").extension, "tar.bz")
             XCTAssertEqual(prefix.join("a..tar..xz").extension, "xz")
+            // A leading dot denotes a hidden file, not an extension separator.
+            XCTAssertEqual(prefix.join(".gitignore").extension, "")
+            XCTAssertEqual(prefix.join(".swift").extension, "")
+            XCTAssertEqual(prefix.join(".hidden.txt").extension, "txt")
         }
     }
 
@@ -142,6 +146,9 @@ class PathTests: XCTestCase {
             XCTAssertEqual(prefix.join("foo").basename(dropExtension: true), "foo")
             XCTAssertEqual(prefix.join("foo.").basename(dropExtension: true), "foo.")
             XCTAssertEqual(prefix.join("foo.bar.baz").basename(dropExtension: true), "foo.bar")
+            // Hidden files keep their leading dot and are not emptied.
+            XCTAssertEqual(prefix.join(".gitignore").basename(dropExtension: true), ".gitignore")
+            XCTAssertEqual(prefix.join(".hidden.txt").basename(dropExtension: true), ".hidden")
         }
     }
 
