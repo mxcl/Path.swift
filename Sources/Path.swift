@@ -50,7 +50,7 @@ public struct Path: Pathish, Sendable {
     public let string: String
 
     init(string: String) {
-        assert(string.first == "/")
+        assert(string.unicodeScalars.first == "/")
         assert(string.last != "/" || string == "/")
         assert(string.split(separator: "/").contains("..") == false)
         self.string = string
@@ -179,21 +179,25 @@ public extension Pathish {
         return Path(string: String(substr))
     }
 
+    @usableFromInline
+    internal var lastPathComponent: Substring {
+        // A combining mark can form a single Character with the preceding slash.
+        let scalars = string.unicodeScalars
+        let slash = scalars.lastIndex(of: "/")!
+        return string[scalars.index(after: slash)...]
+    }
+
     /**
      Returns the filename extension of this path.
      - Remark: If there is no extension returns "".
      - Remark: If the filename ends with any number of ".", returns "".
-     - Remark: A leading dot denotes a hidden file (eg. `.gitignore`) rather than an extension separator, so such files have no extension.
+     - Remark: Leading dots are ignored. For example, `.gitignore` has no extension and `.hidden.txt` has extension `txt`.
      - Note: We special case eg. `foo.tar.gz`—there are a limited number of these specializations, feel free to PR more.
      */
     @inlinable
     var `extension`: String {
         //FIXME efficiency
-        let slash = string.lastIndex(of: "/")!
-        let basename = string[string.index(after: slash)...]
-        // Leading dots denote a hidden file rather than an extension separator
-        // (eg. `.gitignore` has no extension), so they are ignored here.
-        let name = basename.drop(while: { $0 == "." })
+        let name = lastPathComponent.drop(while: { $0 == "." })
         switch true {
         case name.hasSuffix(".tar.gz"):
             return "tar.gz"
@@ -310,11 +314,6 @@ public extension Pathish {
      - Parameter dropExtension: If `true` returns the basename without its file extension.
      */
     func basename(dropExtension: Bool = false) -> String {
-        var lastPathComponent: Substring {
-            let slash = string.lastIndex(of: "/")!
-            let index = string.index(after: slash)
-            return string[index...]
-        }
         var go: Substring {
             if !dropExtension {
                 return lastPathComponent

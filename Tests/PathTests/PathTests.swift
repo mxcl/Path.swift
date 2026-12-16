@@ -118,6 +118,9 @@ class PathTests: XCTestCase {
             XCTAssertEqual(prefix.join(".gitignore").extension, "")
             XCTAssertEqual(prefix.join(".swift").extension, "")
             XCTAssertEqual(prefix.join(".hidden.txt").extension, "txt")
+            XCTAssertEqual(prefix.join(".tar.gz").extension, "gz")
+            XCTAssertEqual(prefix.join(".hidden.tar.gz").extension, "tar.gz")
+            XCTAssertEqual(prefix.join("\u{301}foo.tar.gz").extension, "tar.gz")
         }
     }
 
@@ -149,6 +152,9 @@ class PathTests: XCTestCase {
             // Hidden files keep their leading dot and are not emptied.
             XCTAssertEqual(prefix.join(".gitignore").basename(dropExtension: true), ".gitignore")
             XCTAssertEqual(prefix.join(".hidden.txt").basename(dropExtension: true), ".hidden")
+            XCTAssertEqual(prefix.join(".tar.gz").basename(dropExtension: true), ".tar")
+            XCTAssertEqual(prefix.join(".hidden.tar.gz").basename(dropExtension: true), ".hidden")
+            XCTAssertEqual(prefix.join("\u{301}foo.tar.gz").basename(dropExtension: true), "\u{301}foo")
         }
     }
 
