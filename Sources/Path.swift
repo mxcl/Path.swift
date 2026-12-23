@@ -68,20 +68,18 @@ public struct Path: Pathish, Sendable {
         var pathComponents = description.split(separator: "/")
         switch description.first {
         case "/":
+            let path = join_(prefix: "/", pathComponents: pathComponents)
         #if os(macOS)
-            func ifExists(withPrefix prefix: String, removeFirst n: Int) {
-                assert(prefix.split(separator: "/").count == n)
-
-                if description.hasPrefix(prefix), FileManager.default.fileExists(atPath: String(description)) {
-                    pathComponents.removeFirst(n)
+            for prefix in ["/private/var/automount", "/var/automount", "/private"] where path.hasPrefix(prefix + "/") {
+                let result = String(path.dropFirst(prefix.count))
+                // eg. `/private/tftpboot` exists, but `/tftpboot` does not
+                if FileManager.default.fileExists(atPath: path), FileManager.default.fileExists(atPath: result) {
+                    string = result
+                    return
                 }
             }
-
-            ifExists(withPrefix: "/private/var/automount", removeFirst: 3)
-            ifExists(withPrefix: "/var/automount", removeFirst: 2)
-            ifExists(withPrefix: "/private", removeFirst: 1)
         #endif
-            string = join_(prefix: "/", pathComponents: pathComponents)
+            string = path
 
         case "~":
             if description == "~" {

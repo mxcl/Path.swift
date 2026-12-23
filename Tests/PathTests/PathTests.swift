@@ -678,6 +678,21 @@ class PathTests: XCTestCase {
         XCTAssertNil(Path(url: NSURL(string: "https://foo.com")!))
     }
 
+#if os(macOS)
+    func testInitializerRemovesPrivatePrefixOnlyIfResultExists() throws {
+        XCTAssertEqual(Path("/private/tmp")?.string, "/tmp")
+        XCTAssertEqual(Path("/private/etc/hosts")?.string, "/etc/hosts")
+        XCTAssertEqual(Path("//private//tmp")?.string, "/tmp")
+
+        // these exist, but not without the prefix
+        XCTAssertEqual(Path("/private")?.string, "/private")
+        XCTAssertEqual(Path("/private/tmp/..")?.string, "/private")
+        XCTAssertEqual(Path("/private/tftpboot")?.string, "/private/tftpboot")
+
+        XCTAssertEqual(Path("/private/tmp/\(UUID())/..")?.string, "/tmp")
+    }
+#endif
+
     func testInitializerForRelativePath() throws {
         XCTAssertNil(Path("foo"))
         XCTAssertNil(Path("../foo"))
