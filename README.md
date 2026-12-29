@@ -63,7 +63,7 @@ automatically updated for new releases.
 We support `Codable` as you would expect:
 
 ```swift
-try JSONEncoder().encode([Path.home, Path.home/"foo"])
+_ = try JSONEncoder().encode([Path(Path.home), Path.home/"foo"])
 ```
 
 ```json
@@ -78,7 +78,7 @@ Though we recommend encoding *relative* paths‡:
 ```swift
 let encoder = JSONEncoder()
 encoder.userInfo[.relativePath] = Path.home
-let data = try encoder.encode([Path.home, Path.home/"foo", Path.home/"../baz"])
+let data = try encoder.encode([Path(Path.home), Path.home/"foo", Path.home/"../baz"])
 ```
 
 ```json

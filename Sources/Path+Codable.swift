@@ -12,7 +12,7 @@ public extension CodingUserInfoKey {
 
          let encoder = JSONEncoder()
          encoder.userInfo[.relativePath] = Path.home
-         encoder.encode([Path.home, Path.home/"foo"])
+         let data = try encoder.encode([Path(Path.home), Path.home/"foo"])
 
      - Remark: See the [README](https://github.com/mxcl/Path.swift/#codable) for more information.
     */
