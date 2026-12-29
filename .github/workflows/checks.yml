@@ -6,6 +6,6 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v6
     - run: swift --version
     - run: swift test --parallel

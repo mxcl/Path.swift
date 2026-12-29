@@ -4,6 +4,9 @@ import func Darwin.realpath
 let _realpath = Darwin.realpath
 #else
 import func Glibc.realpath
+#if compiler(>=6.0) && !compiler(>=6.1)
+import Glibc
+#endif
 let _realpath = Glibc.realpath
 #endif
 
@@ -94,6 +97,18 @@ public struct Path: Pathish, Sendable {
             #if os(macOS) || os(Linux)
                 if #available(OSX 10.12, *) {
                     guard let url = FileManager.default.homeDirectory(forUser: username) else { return nil }
+                    #if os(Linux) && compiler(>=6.0) && !compiler(>=6.1)
+                    // Swift 6.0 Foundation returns /var/empty even for unknown users.
+                    // A real account can also have that home, so check the account.
+                    if url.path == "/var/empty" {
+                        var entry = passwd()
+                        var result: UnsafeMutablePointer<passwd>?
+                        var buffer = [CChar](repeating: 0, count: 16384)
+                        let size = buffer.count
+                        guard getpwnam_r(username, &entry, &buffer, size, &result) == 0,
+                              result != nil else { return nil }
+                    }
+                    #endif
                     assert(url.scheme == "file")
                     tilded = url.path
                 } else {

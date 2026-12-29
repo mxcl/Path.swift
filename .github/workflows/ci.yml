@@ -28,8 +28,8 @@ jobs:
 
   linux:
     runs-on: ubuntu-latest
-    continue-on-error: true
     strategy:
+      fail-fast: false
       matrix:
         swift:
         - swift:4.2
@@ -44,42 +44,34 @@ jobs:
         - swift:5.8
         - swift:5.9
         - swift:5.10
-        # - swift:6.0 strangely fails
+        - swift:6.0
         - swift:6.1
         - swift:6.2
-    container:
-      image: ${{ matrix.swift }}
+        - swift:6.3
+        - swift:6.4
     steps:
-    - uses: actions/checkout@v1
-
-    - name: Get Swift version
-      id: swift
+    # Keep JavaScript actions on the host, even for older Swift images.
+    - uses: actions/checkout@v6
+    - name: Test as a non-root user
       run: |
-        ver=$(swift --version | head -1 | sed 's/.*Swift version \([0-9]*\).*/\1/')
-        echo "marketing-version=$ver" >> $GITHUB_OUTPUT
-
-    - run: useradd -ms /bin/bash mxcl
-    - run: chown -R mxcl .
-    # ^^ we need to be a normal user and not root for the tests to be valid
-
-    - run: echo ARGS=--enable-code-coverage >> $GITHUB_ENV
-      if: ${{ steps.swift.outputs.marketing-version > 6.1 }}
-
-    - run: su mxcl -c "swift test --parallel $ARGS"
-
-    - name: Generate `.lcov`
-      if: ${{ steps.swift.outputs.marketing-version > 6.1 }}
-      run: |
-        apt-get -qq update && apt-get -qq install curl
-        b=$(swift build --show-bin-path)
-        llvm-cov export \
-          -format lcov \
-          -instr-profile="$b"/codecov/default.profdata \
-          --ignore-filename-regex='\.build|Tests' \
-          "$b"/*.xctest \
-          > info.lcov
-
-    - uses: codecov/codecov-action@v1
-      if: ${{ steps.swift.outputs.marketing-version > 6.1 }}
+        docker run --rm -v "$PWD:$PWD" -w "$PWD" \
+          ${{ matrix.swift }} bash .github/linux.sh \
+          ${{ matrix.swift == 'swift:6.4' && '--enable-code-coverage' || '' }}
+    - uses: codecov/codecov-action@v5
+      if: ${{ matrix.swift == 'swift:6.4' }}
       with:
-        file: ./info.lcov
+        files: ./info.lcov
+
+  readme:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v6
+    - run: bash .github/test-codable.sh
+
+  podspec:
+    runs-on: macos-latest
+    steps:
+    - uses: actions/checkout@v6
+    - run: pod lib lint --allow-warnings
+      env:
+        XCODE_XCCONFIG_FILE: ${{ github.workspace }}/.github/validation.xcconfig

@@ -63,13 +63,13 @@ automatically updated for new releases.
 We support `Codable` as you would expect:
 
 ```swift
-try JSONEncoder().encode([Path.home, Path.home/"foo"])
+_ = try JSONEncoder().encode([Path(Path.home), Path.home/"foo"])
 ```
 
 ```json
 [
     "/Users/mxcl",
-    "/Users/mxcl/foo",
+    "/Users/mxcl/foo"
 ]
 ```
 
@@ -78,7 +78,7 @@ Though we recommend encoding *relative* paths‡:
 ```swift
 let encoder = JSONEncoder()
 encoder.userInfo[.relativePath] = Path.home
-encoder.encode([Path.home, Path.home/"foo", Path.home/"../baz"])
+let data = try encoder.encode([Path(Path.home), Path.home/"foo", Path.home/"../baz"])
 ```
 
 ```json
@@ -95,7 +95,7 @@ set also:
 ```swift
 let decoder = JSONDecoder()
 decoder.userInfo[.relativePath] = Path.home
-try decoder.decode(from: data)  // would throw if `.relativePath` not set
+let paths = try decoder.decode([Path].self, from: data)  // would throw if `.relativePath` not set
 ```
 
 > ‡ If you are saving files to a system provided location, eg. Documents then
