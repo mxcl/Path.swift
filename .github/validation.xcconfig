@@ -1,6 +1,0 @@
-// Use deployment targets supported by the CI SDK for CocoaPods validation.
-// The published podspec still supports clients building with older Xcode.
-MACOSX_DEPLOYMENT_TARGET = 11.0
-IPHONEOS_DEPLOYMENT_TARGET = 15.0
-TVOS_DEPLOYMENT_TARGET = 15.0
-WATCHOS_DEPLOYMENT_TARGET = 8.0

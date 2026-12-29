@@ -67,11 +67,3 @@ jobs:
     steps:
     - uses: actions/checkout@v6
     - run: bash .github/test-codable.sh
-
-  podspec:
-    runs-on: macos-latest
-    steps:
-    - uses: actions/checkout@v6
-    - run: pod lib lint --allow-warnings
-      env:
-        XCODE_XCCONFIG_FILE: ${{ github.workspace }}/.github/validation.xcconfig

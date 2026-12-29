@@ -45,13 +45,3 @@ jobs:
         local-dir: output
         on:
           tags: true
-
-    - name: CocoaPods
-      env: HOMEBREW_NO_INSTALL_CLEANUP=1
-      osx_image: xcode11
-      install:
-        - brew install mxcl/made/swift-sh
-        - curl -O https://raw.githubusercontent.com/mxcl/ops/master/deploy
-        - chmod u+x deploy
-      before_script: ./deploy generate-podspec
-      script: pod trunk push

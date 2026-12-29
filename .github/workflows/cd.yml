@@ -13,13 +13,3 @@ jobs:
         config: .github/jazzy.yml
         version: ${{ github.event.release.tag_name }}
         history: false
-
-  pods:
-    runs-on: macos-latest
-    steps:
-    - uses: actions/checkout@v6
-    - run: pod trunk push --allow-warnings
-      env:
-        XCODE_XCCONFIG_FILE: ${{ github.workspace }}/.github/validation.xcconfig
-        COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
-        VERSION: ${{ github.event.release.tag_name }}

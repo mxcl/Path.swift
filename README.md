@@ -1,4 +1,4 @@
-# Path.swift ![badge-platforms][] ![badge-languages][] [![badge-ci][]][travis] [![badge-jazzy][]][docs] [![badge-codecov][]][codecov] [![badge-version][]][cocoapods]
+# Path.swift ![badge-platforms][] ![badge-languages][] [![badge-ci][]][travis] [![badge-jazzy][]][docs] [![badge-codecov][]][codecov] [![badge-version][]][releases]
 
 A file-system pathing library focused on developer experience and robust end
 results.
@@ -416,12 +416,6 @@ package.targets.append(
 )
 ```
 
-CocoaPods:
-
-```ruby
-pod 'Path.swift', '~> 1.0.0'
-```
-
 Carthage:
 
 > Waiting on: [@Carthage#1945](https://github.com/Carthage/Carthage/pull/1945).
@@ -446,6 +440,6 @@ We have a typealias of `PathStruct` you can use instead.
 [badge-ci]: https://github.com/mxcl/Path.swift/workflows/Checks/badge.svg
 [travis]: https://travis-ci.com/mxcl/Path.swift
 [codecov]: https://codecov.io/gh/mxcl/Path.swift
-[badge-version]: https://img.shields.io/cocoapods/v/Path.swift.svg?label=version
-[cocoapods]: https://cocoapods.org/pods/Path.swift
+[badge-version]: https://img.shields.io/github/v/release/mxcl/Path.swift.svg?label=version
+[releases]: https://github.com/mxcl/Path.swift/releases/latest
 [Sponsor @mxcl]: https://github.com/sponsors/mxcl
