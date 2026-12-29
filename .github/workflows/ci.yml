@@ -28,8 +28,8 @@ jobs:
 
   linux:
     runs-on: ubuntu-latest
-    continue-on-error: true
     strategy:
+      fail-fast: false
       matrix:
         swift:
         - swift:4.2
@@ -44,31 +44,29 @@ jobs:
         - swift:5.8
         - swift:5.9
         - swift:5.10
-        # - swift:6.0 strangely fails
+        - swift:6.0
         - swift:6.1
         - swift:6.2
+        - swift:6.3
+        - swift:6.4
     container:
       image: ${{ matrix.swift }}
     steps:
     - uses: actions/checkout@v1
 
-    - name: Get Swift version
-      id: swift
-      run: |
-        ver=$(swift --version | head -1 | sed 's/.*Swift version \([0-9]*\).*/\1/')
-        echo "marketing-version=$ver" >> $GITHUB_OUTPUT
+    - run: swift --version
 
     - run: useradd -ms /bin/bash mxcl
     - run: chown -R mxcl .
     # ^^ we need to be a normal user and not root for the tests to be valid
 
     - run: echo ARGS=--enable-code-coverage >> $GITHUB_ENV
-      if: ${{ steps.swift.outputs.marketing-version > 6.1 }}
+      if: ${{ matrix.swift == 'swift:6.4' }}
 
     - run: su mxcl -c "swift test --parallel $ARGS"
 
     - name: Generate `.lcov`
-      if: ${{ steps.swift.outputs.marketing-version > 6.1 }}
+      if: ${{ matrix.swift == 'swift:6.4' }}
       run: |
         apt-get -qq update && apt-get -qq install curl
         b=$(swift build --show-bin-path)
@@ -79,7 +77,13 @@ jobs:
           "$b"/*.xctest \
           > info.lcov
 
-    - uses: codecov/codecov-action@v1
-      if: ${{ steps.swift.outputs.marketing-version > 6.1 }}
+    - uses: codecov/codecov-action@v5
+      if: ${{ matrix.swift == 'swift:6.4' }}
       with:
         file: ./info.lcov
+
+  readme:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v6
+    - run: bash .github/test-codable.sh
