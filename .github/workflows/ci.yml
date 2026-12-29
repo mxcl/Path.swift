@@ -49,41 +49,29 @@ jobs:
         - swift:6.2
         - swift:6.3
         - swift:6.4
-    container:
-      image: ${{ matrix.swift }}
     steps:
-    - uses: actions/checkout@v1
-
-    - run: swift --version
-
-    - run: useradd -ms /bin/bash mxcl
-    - run: chown -R mxcl .
-    # ^^ we need to be a normal user and not root for the tests to be valid
-
-    - run: echo ARGS=--enable-code-coverage >> $GITHUB_ENV
-      if: ${{ matrix.swift == 'swift:6.4' }}
-
-    - run: su mxcl -c "swift test --parallel $ARGS"
-
-    - name: Generate `.lcov`
-      if: ${{ matrix.swift == 'swift:6.4' }}
+    # Keep JavaScript actions on the host, even for older Swift images.
+    - uses: actions/checkout@v6
+    - name: Test as a non-root user
       run: |
-        apt-get -qq update && apt-get -qq install curl
-        b=$(swift build --show-bin-path)
-        llvm-cov export \
-          -format lcov \
-          -instr-profile="$b"/codecov/default.profdata \
-          --ignore-filename-regex='\.build|Tests' \
-          "$b"/*.xctest \
-          > info.lcov
-
+        docker run --rm -v "$PWD:$PWD" -w "$PWD" \
+          ${{ matrix.swift }} bash .github/linux.sh \
+          ${{ matrix.swift == 'swift:6.4' && '--enable-code-coverage' || '' }}
     - uses: codecov/codecov-action@v5
       if: ${{ matrix.swift == 'swift:6.4' }}
       with:
-        file: ./info.lcov
+        files: ./info.lcov
 
   readme:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v6
     - run: bash .github/test-codable.sh
+
+  podspec:
+    runs-on: macos-latest
+    steps:
+    - uses: actions/checkout@v6
+    - run: pod lib lint --allow-warnings
+      env:
+        XCODE_XCCONFIG_FILE: ${{ github.workspace }}/.github/validation.xcconfig

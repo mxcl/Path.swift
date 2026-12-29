@@ -6,7 +6,7 @@ jobs:
   docs:
     runs-on: macos-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v6
     - uses: steven0351/publish-jazzy-docs@v1
       with:
         personal_access_token: ${{ secrets.PAT }}
@@ -17,8 +17,9 @@ jobs:
   pods:
     runs-on: macos-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v6
     - run: pod trunk push --allow-warnings
       env:
+        XCODE_XCCONFIG_FILE: ${{ github.workspace }}/.github/validation.xcconfig
         COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
         VERSION: ${{ github.event.release.tag_name }}
