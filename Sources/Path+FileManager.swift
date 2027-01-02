@@ -3,6 +3,21 @@ import Foundation
 import Glibc
 #endif
 
+private extension Pathish {
+    func removeForOverwrite<P: Pathish>(_ destination: P) throws {
+        // Compare the entries themselves, without following symbolic links.
+        var source = stat()
+        var target = stat()
+        guard lstat(string, &source) == 0, lstat(destination.string, &target) == 0 else {
+            throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
+        }
+        guard source.st_dev != target.st_dev || source.st_ino != target.st_ino else {
+            throw CocoaError.error(.fileWriteFileExists)
+        }
+        try FileManager.default.removeItem(at: destination.url)
+    }
+}
+
 public extension Pathish {
 
     //MARK: File Management
@@ -27,7 +42,7 @@ public extension Pathish {
     @discardableResult
     func copy<P: Pathish>(to: P, overwrite: Bool = false) throws -> Path {
         if overwrite, let tokind = to.type, tokind != .directory, type != .directory {
-            try FileManager.default.removeItem(at: to.url)
+            try removeForOverwrite(to)
         }
     #if os(Linux)
         //NOTE doing manually due to inconsistency in Linux Foundation behavior
@@ -68,7 +83,7 @@ public extension Pathish {
         }
         let rv = into/basename()
         if overwrite, let kind = rv.type, kind != .directory {
-            try FileManager.default.removeItem(at: rv.url)
+            try removeForOverwrite(rv)
         }
     #if os(Linux)
         //NOTE doing manually due to inconsistency in Linux Foundation behavior
@@ -99,7 +114,7 @@ public extension Pathish {
     @discardableResult
     func move<P: Pathish>(to: P, overwrite: Bool = false) throws -> Path {
         if overwrite, let kind = to.type, kind != .directory {
-            try FileManager.default.removeItem(at: to.url)
+            try removeForOverwrite(to)
         }
         try FileManager.default.moveItem(at: url, to: to.url)
         return Path(to)
@@ -129,7 +144,7 @@ public extension Pathish {
         case .directory?:
             let rv = into/basename()
             if overwrite, let rvkind = rv.type, rvkind != .directory {
-                try FileManager.default.removeItem(at: rv.url)
+                try removeForOverwrite(rv)
             }
             try FileManager.default.moveItem(at: url, to: rv.url)
             return rv
