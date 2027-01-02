@@ -238,6 +238,16 @@ class PathTests: XCTestCase {
 
     func testCopyTo() throws {
         try Path.mktemp { root in
+            let file = try root.foo.touch()
+            XCTAssertThrowsError(try file.copy(to: file, overwrite: true))
+            XCTAssertTrue(file.isFile)
+
+            try root.symlink(as: root.alias)
+            XCTAssertThrowsError(try file.copy(to: root.alias.foo, overwrite: true))
+            XCTAssertTrue(file.isFile)
+        }
+
+        try Path.mktemp { root in
             try root.foo.touch().copy(to: root.bar)
             XCTAssert(root.foo.isFile)
             XCTAssert(root.bar.isFile)
@@ -257,6 +267,12 @@ class PathTests: XCTestCase {
     }
 
     func testCopyInto() throws {
+        try Path.mktemp { root in
+            let file = try root.foo.touch()
+            XCTAssertThrowsError(try file.copy(into: root, overwrite: true))
+            XCTAssertTrue(file.isFile)
+        }
+
         try Path.mktemp { root1 in
             let bar1 = try root1.join("bar").touch()
             try Path.mktemp { root2 in
@@ -279,6 +295,12 @@ class PathTests: XCTestCase {
     }
 
     func testMoveTo() throws {
+        try Path.mktemp { root in
+            let file = try root.foo.touch()
+            XCTAssertThrowsError(try file.move(to: file, overwrite: true))
+            XCTAssertTrue(file.isFile)
+        }
+
         try Path.mktemp { tmpdir in
             try tmpdir.foo.touch().move(to: tmpdir.bar)
             XCTAssertFalse(tmpdir.foo.exists)
@@ -297,6 +319,12 @@ class PathTests: XCTestCase {
     }
 
     func testMoveInto() throws {
+        try Path.mktemp { root in
+            let file = try root.foo.touch()
+            XCTAssertThrowsError(try file.move(into: root, overwrite: true))
+            XCTAssertTrue(file.isFile)
+        }
+
         try Path.mktemp { root1 in
             let bar1 = try root1.join("bar").touch()
             try Path.mktemp { root2 in
